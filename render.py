@@ -49,14 +49,33 @@ class GameRender(object):
     def coordinate_transform_pixel2map(self, x, y):
 
         # transform UI coordinates to chessMap
-
-        (i, j) = (int(round((y - MARGIN + PIECE / 2) / GRID)),
-                  int(round((x - MARGIN + PIECE / 2) / GRID)))
-
+        # 添加容错区域，改进位置判定精度
+        
+        # 计算最近的交叉点
+        grid_i = (y - MARGIN) / GRID
+        grid_j = (x - MARGIN) / GRID
+        
+        # 计算整数坐标
+        i = int(round(grid_i))
+        j = int(round(grid_j))
+        
+        # 检查是否在棋盘范围内
         if i < 0 or i >= N or j < 0 or j >= N:
             return (None, None)
-        else:
+        
+        # 计算与最近交叉点的实际距离
+        actual_x = MARGIN + j * GRID
+        actual_y = MARGIN + i * GRID
+        
+        # 设置容错距离（可以点击的范围，设置为棋盘格子大小的1/3）
+        tolerance = GRID / 3
+        
+        # 检查点击是否在容错范围内
+        if abs(x - actual_x) <= tolerance and abs(y - actual_y) <= tolerance:
             return (i, j)
+        else:
+            # 如果不在容错范围内，返回None表示无效点击
+            return (None, None)
 
     def draw_chess(self):
 
@@ -108,30 +127,31 @@ class GameRender(object):
         self.__screen.blit(text, (WIDTH / 2 - 200, HEIGHT / 2 - 50))
 
     def one_step(self):
+        # 初始化坐标为None
         (i, j) = (None, None)
 
-        # mouse click
-
+        # 获取鼠标点击状态
         mouse_button = pygame.mouse.get_pressed()
 
-        # left click
-
+        # 检查是否为左键点击
         if mouse_button[0]:
+            # 获取鼠标位置
             (x, y) = pygame.mouse.get_pos()
+            # 使用改进后的坐标转换方法
             (i, j) = self.coordinate_transform_pixel2map(x, y)
 
-        if not i is None and not j is None:
-
-            # overlapped piece
-
-            if self.__gomoku.get_chessboard_state(i, j) \
-                != BoardState.EMPTY:
+        # 检查坐标是否有效
+        if i is not None and j is not None:
+            # 检查该位置是否已有棋子
+            if self.__gomoku.get_chessboard_state(i, j) != BoardState.EMPTY:
+                # 位置已有棋子，返回False
                 return False
             else:
-                self.__gomoku.set_chessboard_state(i, j,
-                        self.__currentPieceState)
+                # 有效位置且为空，放置棋子
+                self.__gomoku.set_chessboard_state(i, j, self.__currentPieceState)
                 return True
 
+        # 无效点击或坐标不在容错范围内
         return False
 
     def change_state(self):
