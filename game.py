@@ -104,9 +104,8 @@ if __name__ == '__main__':
                 else:
                     render.change_state()
         
-        #draw
-        render.draw_chess()
-        render.draw_mouse()
+        #draw - 使用新的综合绘制方法
+        render.draw_all()
 
         if result != BoardState.EMPTY:
             render.draw_result(result)
