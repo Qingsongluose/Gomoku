@@ -115,16 +115,76 @@ class GameRender(object):
                                - PIECE / 2))
 
     def draw_result(self, result):
-        font = pygame.font.SysFont('Arial', 55)
-        tips = 'Game Over:'
+        # 扁平化设计风格 - 使用简洁、柔和的元素
+        try:
+            # 尝试加载系统中更美观的字体
+            font = pygame.font.SysFont(['SimHei', 'Microsoft YaHei', 'Arial'], 42, True, False)
+        except:
+            # 后备方案
+            font = pygame.font.SysFont('Arial', 42, True, False)
+        
+        # 构建结果文本
+        tips = '游戏结束'
+        
+        # 根据获胜方设置不同的强调颜色
         if result == BoardState.BLACK:
-            tips = tips + 'Black Wins'
+            sub_text = '黑方获胜'
+            # 使用深灰色系 - 符合扁平化设计的配色方案
+            primary_color = (51, 51, 51)  # 深灰色
+            secondary_color = (46, 139, 87)  # 海绿色
         elif result == BoardState.WHITE:
-            tips = tips + 'White Wins'
+            sub_text = '白方获胜'
+            # 使用深灰色系 - 符合扁平化设计的配色方案
+            primary_color = (51, 51, 51)  # 深灰色
+            secondary_color = (70, 130, 180)  # 钢蓝色
         else:
-            tips = tips + 'Draw'
-        text = font.render(tips, True, (0, 0, 255))
-        self.__screen.blit(text, (WIDTH / 2 - 200, HEIGHT / 2 - 50))
+            sub_text = '平局'
+            # 使用深灰色系 - 符合扁平化设计的配色方案
+            primary_color = (51, 51, 51)  # 深灰色
+            secondary_color = (128, 128, 0)  # 橄榄绿色
+        
+        # 渲染主标题和副标题
+        title_text = font.render(tips, True, primary_color)
+        title_rect = title_text.get_rect()
+        
+        # 副标题使用稍小的字体
+        try:
+            sub_font = pygame.font.SysFont(['SimHei', 'Microsoft YaHei', 'Arial'], 36, True, False)
+        except:
+            sub_font = pygame.font.SysFont('Arial', 36, True, False)
+        
+        sub_title_text = sub_font.render(sub_text, True, secondary_color)
+        sub_title_rect = sub_title_text.get_rect()
+        
+        # 计算总尺寸和居中位置
+        total_height = title_rect.height + sub_title_rect.height + 15  # 添加一些间距
+        max_width = max(title_rect.width, sub_title_rect.width) + 40  # 添加左右边距
+        
+        center_x = WIDTH // 2
+        center_y = HEIGHT // 2
+        
+        # 创建扁平化的背景卡片
+        # 使用大圆角，符合扁平化设计趋势
+        card_radius = 20
+        card_rect = pygame.Rect(0, 0, max_width, total_height)
+        card_rect.center = (center_x, center_y)
+        
+        # 绘制白色背景卡片
+        pygame.draw.rect(self.__screen, (255, 255, 255), card_rect, 0, border_radius=card_radius)
+        
+        # 添加柔和的边框
+        pygame.draw.rect(self.__screen, (220, 220, 220), card_rect, 2, border_radius=card_radius)
+        
+        # 计算文字位置
+        title_rect.centerx = center_x
+        title_rect.y = center_y - total_height // 2 + 15  # 稍微下移一点
+        
+        sub_title_rect.centerx = center_x
+        sub_title_rect.y = title_rect.bottom + 10  # 主标题下方，添加间距
+        
+        # 绘制文字
+        self.__screen.blit(title_text, title_rect)
+        self.__screen.blit(sub_title_text, sub_title_rect)
 
     def one_step(self):
         # 初始化坐标为None
