@@ -104,9 +104,10 @@ if __name__ == '__main__':
                 else:
                     render.change_state()
         
-        #draw - 使用新的综合绘制方法
+        #draw - 使用新的高清渲染接口
         render.draw_all()
 
+        # 如果游戏结束，绘制结果覆盖层
         if result != BoardState.EMPTY:
             render.draw_result(result)
 
