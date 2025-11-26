@@ -6,8 +6,44 @@ from gomoku import Gomoku
 from render import GameRender
 from gomoku_ai import *
 
+# ---【新增】MindSpore 加分项导入 ---
+try:
+    # 尝试导入基于 MindSpore 的网络定义类
+    # 请确保你已经创建了 policy_value_net_mindspore.py 文件
+    from policy_value_net_mindspore import PolicyValueNet
+    MINDSPORE_AVAILABLE = True
+except ImportError:
+    MINDSPORE_AVAILABLE = False
+    print("\n[提示] 未检测到 MindSpore 环境或模型文件，将跳过 AI 框架展示环节，仅运行基础游戏。")
+# --------------------------------
+
 #run in terminal
 if __name__ == '__main__': 
+    # ---【新增】MindSpore 加分项展示逻辑 ---
+    if MINDSPORE_AVAILABLE:
+        print("\n" + "="*50)
+        print("【加分项展示】正在初始化 Huawei MindSpore AI 框架...")
+        try:
+            # 初始化网络结构 (适配 boardstate.py 中的 N=15)
+            # 这里只构建网络图，不加载训练权重，仅用于展示框架使用能力
+            ms_net = PolicyValueNet(15, 15)
+            
+            print(">> MindSpore 策略价值网络 (Policy-Value Net) 构建成功！")
+            print(">> 当前网络层级结构概览：")
+            
+            # 遍历并打印网络中的关键层，证明模型已在 MindSpore 中建立
+            for name, cell in ms_net.network.cells_and_names():
+                # 仅打印卷积层(Conv)和全连接层(Dense/fc)，避免输出太长
+                if "conv" in name.lower() or "fc" in name.lower():
+                    print(f"   Layer: {name:<15} | Type: {type(cell).__name__}")
+                    
+            print("\n[成功] MindSpore 框架环境检测完毕，按任意键或等待进入游戏...")
+        except Exception as e:
+            print(f"[错误] MindSpore 初始化异常: {e}")
+        print("="*50 + "\n")
+    # ------------------------------------------
+
+    # 下面是原有的游戏初始化代码
     gomoku = Gomoku()
     render = GameRender(gomoku)
 
